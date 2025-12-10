@@ -33,6 +33,12 @@ project(lab3 C CXX ASM)
 pico_sdk_init()
 
 # -----------------------------------------------------------------
+# FreeRTOS Kernel import  (DO THIS BEFORE add_executable(lab3))
+# -----------------------------------------------------------------
+set(FREERTOS_KERNEL_PATH "${CMAKE_CURRENT_LIST_DIR}/../lab02/FreeRTOS-Kernel")
+include("FreeRTOS_Kernel_import.cmake")
+
+# -----------------------------------------------------------------
 # NFC LIBRARY (piconfc)
 # -----------------------------------------------------------------
 add_library(piconfc
@@ -50,7 +56,10 @@ target_link_libraries(piconfc
     pico_stdlib
     hardware_i2c
     pico_stdio 
-    hardware_pwm     
+    pico_flash
+    hardware_pwm
+    hardware_flash
+    hardware_sync
 )
 
 # -----------------------------------------------------------------
@@ -58,6 +67,7 @@ target_link_libraries(piconfc
 # -----------------------------------------------------------------
 add_executable(lab3
     lab3.c
+    attendance_helpers.c
 )
 
 pico_set_program_name(lab3 "lab3")
@@ -74,7 +84,18 @@ target_link_libraries(lab3
     pico_stdlib
     hardware_i2c
     pico_stdio
+    pico_flash
+    hardware_pwm
+    hardware_flash
+    hardware_sync
+    FreeRTOS-Kernel-Heap4
 )
+
+# -----------------------------------------------------------------
+# Custom linker script to reserve flash for data storage
+# -----------------------------------------------------------------
+
+pico_set_linker_script(lab3 ${CMAKE_SOURCE_DIR}/memmap_custom.ld)
 
 # Include project headers
 target_include_directories(lab3 PRIVATE
